@@ -29,3 +29,11 @@ void loopDht11() {
 
   delay(2000); // DHT11 precisa de no minimo 1s entre leituras
 }
+
+float dht11ReadTemperature() {
+  return _dht->readTemperature();
+}
+
+float dht11ReadHumidity() {
+  return _dht->readHumidity();
+}

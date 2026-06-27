@@ -1,17 +1,29 @@
 #include <Arduino.h>
 #include "pins.h"
-#include "drivers/hcsr04.h"
+#include "config.h"
+#include "drivers/wifi.h"
+#include "drivers/mqtt_publisher.h"
 #include "drivers/dht11.h"
 
 void setup() {
   Serial.begin(115200);
-  //setupHcSr04(PIN_HCSR04_TRIG, PIN_HCSR04_ECHO);
+  setupWifi();
+  setupMqtt();
   setupDht11(PIN_DHT11_DATA);
   delay(2000); // aguarda DHT11 estabilizar
 }
 
 void loop() {
-  //loopHcSr04();
-  loopDht11();
+  ensureWifiConnected();
+  ensureMqttConnected();
+
+  float humidity    = dht11ReadHumidity();
+  float temperature = dht11ReadTemperature();
+
+  if (!isnan(temperature) && !isnan(humidity)) {
+    publishSensorData(temperature, humidity);
+  }
+
+  delay(2000);
 }
 
